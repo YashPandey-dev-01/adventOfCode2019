@@ -48,4 +48,8 @@ const intcodeProgram = [
 intcodeProgram[1] = 12;
 intcodeProgram[2] = 2;
 
-console.log(computer(intcodeProgram)[0]);
+// console.log(computer(intcodeProgram));
+
+module.exports = {
+  computer
+}
