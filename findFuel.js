@@ -11,8 +11,18 @@ const massOfModules = [
   55119, 64092, 58439, 52273, 51742, 57258, 95120, 138764, 106361, 82104,
 ];
 
+const calcFuelRequired = (mass) => {
+  const fuelRequired = Math.floor(mass / 3) - 2;
+
+  if (fuelRequired <= 0) {
+    return 0;
+  }
+
+  return fuelRequired + calcFuelRequired(fuelRequired);
+}
+
 const reducer = (acc, mass) => {
-  const fuel = Math.floor(mass / 3) - 2;
+  const fuel = calcFuelRequired(mass);
   return acc + fuel;
 }
 
