@@ -1,34 +1,42 @@
-const add = (pointer, program) => {
-  program[program[pointer + 3]] = program[program[pointer + 1]] + program[program[pointer + 2]];
+const addInstruction = (machine) => {
+  const { memory } = machine;
+  let { pointer } = machine;
 
-  return program;
+  memory[memory[pointer + 3]] = memory[memory[pointer + 1]] + memory[memory[pointer + 2]];
+  pointer = pointer + 4;
+
+  return { memory, pointer }
 };
 
-const multiply = (pointer, program) => {
-  program[program[pointer + 3]] = program[program[pointer + 1]] * program[program[pointer + 2]];
+const multiplyInstruction = (machine) => {
+  const { memory } = machine;
+  let { pointer } = machine;
 
-  return program;
+  memory[memory[pointer + 3]] = memory[memory[pointer + 1]] * memory[memory[pointer + 2]];
+  pointer = pointer + 4;
+
+  return { memory, pointer }
 };
 
 const updatePointer = (pointer) => pointer + 4;
 
 const computer = (intcodeProgram) => {
-  let output = [...intcodeProgram];
-  let pointer = 4;
+  let machine = {
+    memory: [...intcodeProgram],
+    pointer: 0
+  };
 
   while (true) {
-    const opcode = intcodeProgram[pointer];
+    const opcode = machine.memory[machine.pointer];
 
     switch (opcode) {
       case 99:
-        return output;
+        return machine.memory;
       case 1:
-        output = add(pointer, output);
-        pointer = updatePointer(pointer);
+        machine = addInstruction(machine);
         break;
       case 2:
-        output = multiply(pointer, output);
-        pointer = updatePointer(pointer);
+        machine = multiplyInstruction(machine)
         break;
     }
   }
@@ -48,7 +56,7 @@ const intcodeProgram = [
 intcodeProgram[1] = 12;
 intcodeProgram[2] = 2;
 
-// console.log(computer(intcodeProgram));
+console.log(computer(intcodeProgram));
 
 module.exports = {
   computer
