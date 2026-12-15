@@ -7,7 +7,7 @@ const getInstInputIdx = (insruction, pointer, parameterNum, memory) => {
 }
 
 const addInstruction = (machine, insruction) => {
-  const { memory } = machine;
+  const { memory, input } = machine;
   let { pointer } = machine;
 
   const input1Idx = getInstInputIdx(insruction, pointer, 1, memory);
@@ -17,11 +17,11 @@ const addInstruction = (machine, insruction) => {
   memory[input3Idx] = memory[input1Idx] + memory[input2Idx];
   pointer = pointer + 4;
 
-  return ({ memory, pointer });
+  return ({ memory, pointer, input });
 };
 
 const multiplyInstruction = (machine, insruction) => {
-  const { memory } = machine;
+  const { memory, input } = machine;
   let { pointer } = machine;
 
   const input1Idx = getInstInputIdx(insruction, pointer, 1, memory);
@@ -31,57 +31,119 @@ const multiplyInstruction = (machine, insruction) => {
   memory[input3Idx] = memory[input1Idx] * memory[input2Idx];
   pointer = pointer + 4;
 
-  return ({ memory, pointer });
+  return ({ memory, pointer, input });
 };
 
-const inputInstruction = (machine, input) => {
-  const { memory } = machine;
+const inputInstruction = (machine) => {
+  const { memory, input } = machine;
   let { pointer } = machine;
 
   memory[memory[pointer + 1]] = input;
   pointer = pointer + 2;
 
-  return { memory, pointer };
+  return { memory, pointer, input };
 }
 
-const outputInstruction = (machine) => {
-  const { memory } = machine;
+const outputInstruction = (machine, insruction) => {
   let { pointer } = machine;
+  const { memory, input } = machine;
+  const idx = getInstInputIdx(insruction, pointer, 1, memory);
+  const output = memory[idx];
 
-  const output = memory[memory[pointer + 1]];
   pointer = pointer + 2;
   console.log(output);
 
-  return { memory, pointer };
+  return { memory, pointer, input };
+}
+
+const JumpIfTrue = (machine, insruction) => {
+  let { pointer } = machine;
+  const { memory, input } = machine;
+  const input1Idx = getInstInputIdx(insruction, pointer, 1, memory);
+  const input2Idx = getInstInputIdx(insruction, pointer, 2, memory);
+
+  if (memory[input1Idx] !== 0) {
+    return { memory, pointer: memory[input2Idx], input };
+  };
+
+  return { memory, pointer: machine.pointer + 3, input };
+}
+
+const JumpIfFalse = (machine, insruction) => {
+  let { pointer } = machine;
+  const { memory, input } = machine;
+  const input1Idx = getInstInputIdx(insruction, pointer, 1, memory);
+  const input2Idx = getInstInputIdx(insruction, pointer, 2, memory);
+
+  if (memory[input1Idx] === 0) {
+    return { memory, pointer: memory[input2Idx], input };
+  };
+
+  return { memory, pointer: machine.pointer + 3, input };
+}
+
+const lessThanInstruction = (machine, insruction) => {
+  let { pointer } = machine;
+  const { memory, input } = machine;
+
+  const input1Idx = getInstInputIdx(insruction, pointer, 1, memory);
+  const input2Idx = getInstInputIdx(insruction, pointer, 2, memory);
+  const input3Idx = getInstInputIdx(insruction, pointer, 3, memory);
+
+  if (memory[input1Idx] < memory[input2Idx]) {
+    memory[input3Idx] = 1;
+  } else {
+    memory[input3Idx] = 0;
+  }
+
+  pointer = pointer + 4;
+  return { memory, pointer, input };
+}
+
+const equalsInstruction = (machine, insruction) => {
+  let { pointer } = machine;
+  const { memory, input } = machine;
+
+  const input1Idx = getInstInputIdx(insruction, pointer, 1, memory);
+  const input2Idx = getInstInputIdx(insruction, pointer, 2, memory);
+  const input3Idx = getInstInputIdx(insruction, pointer, 3, memory);
+
+  if (memory[input1Idx] === memory[input2Idx]) {
+    memory[input3Idx] = 1;
+  } else {
+    memory[input3Idx] = 0;
+  }
+
+  pointer = pointer + 4;
+  return { memory, pointer, input };
 }
 
 const computer = (intcodeProgram) => {
-  const input = 1;
+  const operations = {
+    1: addInstruction,
+    2: multiplyInstruction,
+    3: inputInstruction,
+    4: outputInstruction,
+    5: JumpIfTrue,
+    6: JumpIfFalse,
+    7: lessThanInstruction,
+    8: equalsInstruction,
+  }
+
   let machine = {
     memory: [...intcodeProgram],
-    pointer: 0
+    pointer: 0,
+    input: 5
   };
 
   while (true) {
     const insruction = String(machine.memory[machine.pointer]);
     const opcode = Number(insruction.slice(-2));
 
-    switch (opcode) {
-      case 99:
-        return machine.memory;
-      case 1:
-        machine = addInstruction(machine, insruction);
-        break;
-      case 2:
-        machine = multiplyInstruction(machine, insruction)
-        break;
-      case 3:
-        machine = inputInstruction(machine, input);
-        break;
-      case 4:
-        machine = outputInstruction(machine);
-        break;
-    }
+    if (opcode === 99) return machine.memory;
+
+    const operationFunc = operations[opcode]
+    machine = operationFunc(machine, insruction);
   }
 };
 

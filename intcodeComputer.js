@@ -18,8 +18,6 @@ const multiplyInstruction = (machine) => {
   return { memory, pointer }
 };
 
-const updatePointer = (pointer) => pointer + 4;
-
 const computer = (intcodeProgram) => {
   let machine = {
     memory: [...intcodeProgram],
